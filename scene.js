@@ -227,15 +227,15 @@ export function build() {
     at(1.84, .72, z + .24, .5, () => tube('ceramic', [[-.045, -.09, 0], [-.06, 0, 0], [0, .05, 0], [.06, 0, 0], [.045, -.09, 0]], .012, { fillet: .05 })); }
   curtain(1.13, .2, .74, .015, 2.46, 9); curtain(1.13, 2.36, 2.66, .015, 2.46, 5, .03);
   box('rug', 1.38, .001, .64, 3.86, .016, 1.86, { res: 45 });
-  // sofá
-  { const x0 = 1.24, x1 = 3.88, z0 = 1.76, z1 = 2.66, soft = a => (P, N) => { const k = Math.sin(P.x * 5.1 + a) * Math.sin(P.z * 6.3 + a * 2); P.addScaledVector(N, .008 * k); if (N.y > .6) P.y += .02 * Math.cos(P.x * 2.2) * Math.cos(P.z * 2.6); };
+  // sofá: 3,30 m (medida do Gui)
+  { const x0 = 1.2, x1 = 4.5, z0 = 1.76, z1 = 2.66, soft = a => (P, N) => { const k = Math.sin(P.x * 5.1 + a) * Math.sin(P.z * 6.3 + a * 2); P.addScaledVector(N, .008 * k); if (N.y > .6) P.y += .02 * Math.cos(P.x * 2.2) * Math.cos(P.z * 2.6); };
     rbox('sofa', (x0 + x1) / 2, .17, (z0 + z1) / 2, x1 - x0, .2, z1 - z0 - .04, .03, { seg: 14 }); for (const x of [x0 + .1, x1 - .1]) for (const z of [z0 + .1, z1 - .1]) cyl('black', x, .035, z, .015, .02, .07, { seg: 12 });
     for (const x of [x0 + .1, x1 - .1]) rbox('sofa', x, .37, (z0 + z1) / 2, .2, .5, z1 - z0, .06, { seg: 8, def: soft(x) });
     rbox('sofa', (x0 + x1) / 2, .46, z1 - .1, x1 - x0 - .4, .6, .2, .06, { seg: 14 });
-    const w = (x1 - x0 - .4) / 2; for (let i = 0; i < 2; i++) { const c = x0 + .2 + w * (i + .5); rbox('sofa', c, .355, z0 + .35, w - .008, .19, .7, .05, { seg: 14, def: soft(i * 3) }); rbox('sofa', c, .62, z1 - .27, w - .02, .42, .17, .075, { seg: 12, rx: -.16, def: soft(i * 2 + 1) }); }
+    const w = (x1 - x0 - .4) / 2; for (let i = 0; i < 2; i++) { const c = x0 + .2 + w * (i + .5); rbox('sofa', c, .355, z0 + .35, w - .008, .19, .7, .05, { seg: 24, def: soft(i * 3) }); rbox('sofa', c, .605, z1 - .27, w - .02, .42, .17, .075, { seg: 22, rx: -.16, def: soft(i * 2 + 1) }); }
     const pil = (m, x, z, s, ry, rz) => rbox(m, x, .63, z, s, s, .15, .07, { seg: 10, rx: -.3, ry, rz, def: P => { const q = Math.min(1, (Math.abs(P.x) / (s / 2)) ** 3 + (Math.abs(P.y) / (s / 2)) ** 3); P.z *= 1.15 - .75 * q; } });
-    pil('leatherCloth', 1.66, 2.16, .44, .25, .06); pil('linenPillow', 3.42, 2.17, .46, -.25, -.05); pil('leatherCloth', 3.16, 2.1, .36, -.1, .1);
-    colliders.push([1.2, 1.74, 3.9, 2.68]); }
+    pil('leatherCloth', 1.62, 2.16, .44, .25, .06); pil('linenPillow', 4.04, 2.17, .46, -.25, -.05); pil('leatherCloth', 3.72, 2.06, .36, -.1, .1);
+    colliders.push([1.16, 1.74, 4.52, 2.68]); }
   // mesa lateral redonda (planta)
   cyl('oakTop', 1.4, .5, 1.5, .2, .2, .03, { seg: 40 }); cyl('black', 1.4, .25, 1.5, .012, .012, .48); cyl('black', 1.4, .012, 1.5, .13, .13, .02, { seg: 36 }); lathe('ceramic', 1.36, .515, 1.52, [[0, 0], [.035, 0], [.045, .05], [.025, .11], [.03, .13], [.02, .13], [0, .08]], 28); books(1.47, .515, 1.46, [['clay', .15, .11, .018]], .6); colliders.push([1.22, 1.32, 1.58, 1.7]);
   // trilho com spots
@@ -309,17 +309,17 @@ export function build() {
     // quadros
     const pic = (m, x0, y0, x1, y1, d = .03) => { const t = .014; box('black', x0, y0, zw - d, x0 + t, y1, zw); box('black', x1 - t, y0, zw - d, x1, y1, zw); box('black', x0 + t, y0, zw - d, x1 - t, y0 + t, zw); box('black', x0 + t, y1 - t, zw - d, x1 - t, y1, zw); box(m, x0 + t, y0 + t, zw - d + .008, x1 - t, y1 - t, zw - .001, { faces: 'B', fit: true, res: 50 }); };
     pic('art1', 2.55, 1.36, 3.08, 2.12); pic('art2', 2.12, 1.38, 2.67, 1.85, .05); pic('art3', 3.02, 1.36, 3.24, 1.62, .045);
-    // cama
-    const bx = 1.97, bX = 3.35, bz = 3.3; box('bedbase', bx + .02, .08, bz + .03, bX - .02, .3, 5.16); box('shadow', bx + .1, 0, bz + .15, bX - .1, .08, 5.1); rbox('sheet', 2.66, .42, 4.23, 1.37, .25, 1.86, .06, { seg: 26 });
+    // cama: colchão de 1,58 x 1,98 m (medida do Gui)
+    const bx = 1.87, bX = 3.45, bz = 3.19; box('bedbase', bx + .02, .08, bz + .03, bX - .02, .3, 5.16); box('shadow', bx + .1, 0, bz + .15, bX - .1, .08, 5.1); rbox('sheet', 2.66, .42, 4.18, 1.58, .25, 1.98, .06, { seg: 26 });
     const wave = (x, z) => .5 * Math.sin(x * 7 + 3 * Math.sin(z * 3)) + .5 * Math.sin(z * 9 + 2.5 * Math.sin(x * 4 + 1)) + .35 * Math.sin((x + z) * 15);
-    rbox('duvet', 2.66, .47, 3.98, 1.5, .24, 1.42, .07, { seg: 34, k: 3, def: (P, N) => { const w = wave(P.x, P.z); if (N.y > .3) P.y += .011 * w + .012; else P.addScaledVector(N, .012 * Math.sin(P.x * 22 + P.z * 20) * (P.y < 0 ? 1.4 : .4)); if (P.y < -.02) P.y -= .05; } });
-    rbox('leatherCloth', 2.66, .47, 3.66, 1.56, .272, .46, .07, { seg: 34, def: (P, N) => { if (N.y > .3) P.y += .011 * wave(P.x, P.z - .32) + .014 + .004 * Math.sin(P.z * 45); else P.x += Math.sign(P.x) * .012 * Math.abs(Math.sin(P.z * 24)); if (P.y < -.02) P.y -= .06; } });
+    rbox('duvet', 2.66, .47, 3.925, 1.71, .24, 1.53, .07, { seg: 34, k: 3, def: (P, N) => { const w = wave(P.x, P.z); if (N.y > .3) P.y += .011 * w + .012; else P.addScaledVector(N, .012 * Math.sin(P.x * 22 + P.z * 20) * (P.y < 0 ? 1.4 : .4)); if (P.y < -.02) P.y -= .05; } });
+    rbox('leatherCloth', 2.66, .47, 3.58, 1.77, .272, .46, .07, { seg: 34, def: (P, N) => { if (N.y > .3) P.y += .011 * wave(P.x, P.z - .32) + .014 + .004 * Math.sin(P.z * 45); else P.x += Math.sign(P.x) * .012 * Math.abs(Math.sin(P.z * 24)); if (P.y < -.02) P.y -= .06; } });
     const pil = (m, x, y, z, w, h, rx, ry = 0) => rbox(m, x, y, z, w, h, .17, .08, { seg: 12, rx, ry, def: P => { const q = Math.min(1, (Math.abs(P.x) / (w / 2)) ** 3 + (Math.abs(P.y) / (h / 2)) ** 3); P.z *= 1.15 - .8 * q; P.x *= 1 - .06 * (Math.abs(P.y) / (h / 2)) ** 2; } });
-    pil('pillow', 2.32, .74, 5.03, .64, .44, .3); pil('pillow', 3.0, .74, 5.03, .64, .44, .3, .03); pil('linenPillow', 2.38, .7, 4.88, .56, .38, .45, .06); pil('linenPillow', 2.94, .7, 4.88, .56, .38, .45, -.05); pil('leatherCloth', 2.66, .67, 4.74, .42, .28, .6);
-    colliders.push([1.93, 3.25, 3.39, 5.2]);
+    pil('pillow', 2.28, .74, 5.03, .7, .44, .3); pil('pillow', 3.04, .74, 5.03, .7, .44, .3, .03); pil('linenPillow', 2.34, .7, 4.88, .6, .38, .45, .06); pil('linenPillow', 2.98, .7, 4.88, .6, .38, .45, -.05); pil('leatherCloth', 2.66, .67, 4.74, .42, .28, .6);
+    colliders.push([1.85, 3.2, 3.47, 5.2]);
     // mesinhas de apoio
-    const tb = (x, z, w, d, h) => { rbox('walnutTop', x, h, z, w, .02, d, .009, { seg: 4, k: 2 }); tube('black', [[x - w / 2 + .03, h - .01, z + d / 2 - .03], [x - w / 2 + .03, .008, z + d / 2 - .03], [x - w / 2 + .03, .008, z - d / 2 + .03], [x - w / 2 + .03, h - .01, z - d / 2 + .03]], .008, { fillet: .02 }); }; tb(3.62, 4.95, .36, .3, .5); tb(3.58, 4.82, .28, .26, .44); lathe('ceramic', 3.68, .51, 4.99, [[0, 0], [.03, 0], [.045, .04], [.02, .09], [.025, .12], [.018, .12], [0, .08]], 26); tb(1.7, 4.98, .36, .3, .5); books(1.68, .51, 4.98, [['clay', .2, .14, .025], ['paper', .18, .13, .02]], .3);
-    colliders.push([3.4, 4.65, 3.9, 5.2], [1.5, 4.8, 1.93, 5.2]);
+    const tb = (x, z, w, d, h) => { rbox('walnutTop', x, h, z, w, .02, d, .009, { seg: 4, k: 2 }); tube('black', [[x - w / 2 + .03, h - .01, z + d / 2 - .03], [x - w / 2 + .03, .008, z + d / 2 - .03], [x - w / 2 + .03, .008, z - d / 2 + .03], [x - w / 2 + .03, h - .01, z - d / 2 + .03]], .008, { fillet: .02 }); }; tb(3.69, 4.95, .36, .3, .5); tb(3.63, 4.82, .28, .26, .44); lathe('ceramic', 3.75, .51, 4.99, [[0, 0], [.03, 0], [.045, .04], [.02, .09], [.025, .12], [.018, .12], [0, .08]], 26); tb(1.64, 4.98, .36, .3, .5); books(1.62, .51, 4.98, [['clay', .2, .14, .025], ['paper', .18, .13, .02]], .3);
+    colliders.push([3.47, 4.65, 3.9, 5.2], [1.44, 4.8, 1.85, 5.2]);
     box('rug', 1.55, .001, 2.95, 3.72, .014, 4.5, { res: 40 });
     // guarda-roupa aberto
     { const x0 = 3.9, x1 = 4.45, z0 = 3.7, z1 = 5.2, t = .02, m = (z0 + z1) / 2, L = 'lacquer'; box(L, x0, 0, z0, x1, 2.46, z0 + .03); box(L, x0, 0, z1 - .03, x1, 2.46, z1); box(L, x0, .08, m - .015, x1, 2.05, m + .015); box(L, x1 - .012, .0, z0, x1, 2.46, z1, { faces: 'L' }); box(L, x0 + .03, 0, z0, x1, .08, z1, { faces: 'LT' }); box(L, x0 + .01, 2.05, z0, x1, 2.07, z1); box(L, x0 + .01, 1.78, z0 + .03, x1, 1.8, z1 - .03); box(L, x0, 2.44, z0, x1, 2.46, z1);
@@ -364,14 +364,14 @@ export function build() {
   // ---------- churrasqueira pequena na ponta da sala ----------
   { const z = .15, f = .56, a = .15, b = .9; box('plaster', a, 0, z, b, .84, f); box('shadow', .3, .1, f, .75, .7, f + .002, { faces: 'F' }); box('greige', .305, .105, f, .522, .695, f + .016); box('greige', .528, .105, f, .745, .695, f + .016); for (const x of [.5, .55]) tube('black', [[x, .5, f + .016], [x, .5, f + .035], [x, .62, f + .035], [x, .62, f + .016]], .005, { fillet: .006 });
     rbox('black', .525, .862, z + .215, .75, .04, .45, .006, { seg: 6, k: 2 });
-    // caixa de fogo revestida de tijolinho
-    const x0 = .29, x1 = .76, y0 = .882, y1 = 1.34, fz0 = .5; box('concrete', x0, y0, z, x0 + .05, y1, fz0); box('concrete', x1 - .05, y0, z, x1, y1, fz0); box('concrete', x0, y1, z, x1, y1 + .05, fz0); box('concrete', x0 + .05, y0, z, x1 - .05, y1, z + .03, { faces: 'F' });
-    for (let r = 0; r < 9; r++) { const y = y0 + .004 + r * .0505; for (let i = 0; i < 4; i++) { const w = .094, p = x0 + .05 + i * w - (r % 2) * w / 2, l = Math.max(p, x0 + .05), q = Math.min(p + w - .004, x1 - .05); if (q - l > .01) box('clay', l, y, z + .03, q, y + .046, z + .036); } if (r % 2) box('clay', x1 - .05 - .043, y, z + .03, x1 - .05, y + .046, z + .036); for (let i = 0; i < 3; i++) { const p = z + .04 + i * .1; box('clay', x0 + .05, y, p, x0 + .056, y + .046, p + .096); box('clay', x1 - .056, y, p, x1 - .05, y + .046, p + .096); } }
+    // caixa de fogo revestida de tijolinho: 40 x 30 cm por fora (medida do Gui)
+    const x0 = .325, x1 = .725, y0 = .882, y1 = 1.34, fz0 = .45; box('concrete', x0, y0, z, x0 + .05, y1, fz0); box('concrete', x1 - .05, y0, z, x1, y1, fz0); box('concrete', x0, y1, z, x1, y1 + .05, fz0); box('concrete', x0 + .05, y0, z, x1 - .05, y1, z + .03, { faces: 'F' });
+    for (let r = 0; r < 9; r++) { const y = y0 + .004 + r * .0505; for (let i = 0; i < 4; i++) { const w = .076, p = x0 + .05 + i * w - (r % 2) * w / 2, l = Math.max(p, x0 + .05), q = Math.min(p + w - .004, x1 - .05); if (q - l > .01) box('clay', l, y, z + .03, q, y + .046, z + .036); } if (r % 2) box('clay', x1 - .05 - .034, y, z + .03, x1 - .05, y + .046, z + .036); for (let i = 0; i < 3; i++) { const p = z + .036 + i * .088; box('clay', x0 + .05, y, p, x0 + .056, y + .046, p + .084); box('clay', x1 - .056, y, p, x1 - .05, y + .046, p + .084); } }
     for (let i = 0; i < 46; i++) rbox('black', rr(x0 + .09, x1 - .09), y0 + rr(.012, .04), rr(z + .07, fz0 - .06), rr(.03, .05), rr(.02, .035), rr(.025, .04), .007, { seg: 1, k: 1, ry: rr(0, 3) });
     for (let i = 0; i <= 12; i++) { const x = x0 + .065 + i * (x1 - x0 - .13) / 12; tube('steel', [[x, 1.07, z + .045], [x, 1.07, fz0 - .02]], .0028, { seg: 5 }); } for (const k of [z + .045, fz0 - .02]) tube('steel', [[x0 + .058, 1.066, k], [x1 - .058, 1.066, k]], .004, { seg: 6 });
     for (const x of [.44, .61]) { tube('steel', [[x, 1.16, z + .05], [x, 1.16, fz0 + .06]], .003, { seg: 5 }); cyl('oakTop', x, 1.16, fz0 + .11, .011, .013, .1, { axis: 'z', seg: 14 }); }
     // coifa e duto até o teto
-    box('steel', x0 - .01, y1 + .05, z, x1 + .01, y1 + .1, fz0 + .02); box('plaster', x0 + .04, y1 + .1, z, x1 - .04, H, z + .26);
+    box('steel', x0, y1 + .05, z, x1, y1 + .1, fz0); box('plaster', x0 + .04, y1 + .1, z, x1 - .04, H, z + .26);
     rbox('oakTop', .835, .892, z + .25, .1, .016, .26, .006, { seg: 3, k: 2 }); colliders.push([0, .15, .9, .6, 1]); }
   // ---------- armário da sacada: 90 cm = 15 + 75 ----------
   // esta ponta não é refletida: o armário fica do lado do quarto

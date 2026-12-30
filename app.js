@@ -81,13 +81,13 @@ async function main() {
     if (e !== s && from[e] < 0) return null; const P = []; for (let n = e; n >= 0; n = from[n]) P.unshift([n % NX * cell, (n / NX | 0) * cell]); const los = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .03); for (let i = 0; i <= n; i++) if (blocked(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; }; const o = [P[0]]; let i = 0; while (i < P.length - 1) { let j = P.length - 1; while (j > i + 1 && !los(P[i], P[j])) j--; o.push(P[j]); i = j; } return o.slice(1); }
   // lugares para usar: aproxima, ação
   const SPOTS = [
-    { n: 'Sentar no sofá', a: [2.0, 1.52], p: [2.0, 2.12], r: Math.PI, y: .57, k: 'sit' }, { n: 'Sentar no sofá', a: [3.1, 1.52], p: [3.0, 2.12], r: Math.PI, y: .57, k: 'sit' },
+    { n: 'Sentar no sofá', a: [2.15, 1.52], p: [2.15, 2.12], r: Math.PI, y: .57, k: 'sit' }, { n: 'Sentar no sofá', a: [3.3, 1.52], p: [3.3, 2.12], r: Math.PI, y: .57, k: 'sit' },
     { n: 'Sentar na banqueta', a: [5.82, 2.85], p: [5.82, 2.38], r: Math.PI, y: .78, k: 'sit', knee: 1.25 }, { n: 'Sentar na banqueta', a: [6.4, 2.86], p: [6.4, 2.41], r: Math.PI, y: .78, k: 'sit', knee: 1.25 },
-    { n: 'Deitar na cama', a: [1.72, 4.0], p: [2.36, 3.98], r: 0, y: .76, k: 'lie' }, { n: 'Deitar na cama', a: [3.62, 4.1], p: [2.98, 3.98], r: 0, y: .76, k: 'lie' },
+    { n: 'Deitar na cama', a: [1.55, 4.0], p: [2.28, 3.98], r: 0, y: .76, k: 'lie' }, { n: 'Deitar na cama', a: [3.68, 4.1], p: [3.04, 3.98], r: 0, y: .76, k: 'lie' },
     { n: 'Sentar no vaso', a: [5.66, 4.32], p: [5.66, 4.72], r: Math.PI, y: .56, k: 'sit' },
     { n: 'Armário', a: [.5, 4.05], g: ['arm-e', 'arm-d'] }, { n: 'Porta de entrada', a: [6.75, 3.1], g: ['porta-entrada'] } ];
   for (const s of SPOTS) { s.a[1] = mz(s.a[1]); if (s.p) { s.p[1] = mz(s.p[1]); s.r = mr(s.r); } }
-  const START = { sala: [3.0, 1.2, -2.6], cozinha: [5.05, 2.55, 2.45], quarto: [3.05, 3.02, -.25, -1.75], banheiro: [5.55, 4.2, .1, -1.9], sacada: [.5, 3.0, 0] }; for (const q of Object.values(START)) { q[1] = mz(q[1]); q[2] = mr(q[2]); if (q[3]) q[3] = mr(q[3]); }
+  const START = { sala: [3.0, 1.2, -2.6], cozinha: [5.05, 2.55, 2.45], quarto: [3.05, 3.0, -.25, -1.75], banheiro: [5.55, 4.2, .1, -1.9], sacada: [.5, 3.0, 0] }; for (const q of Object.values(START)) { q[1] = mz(q[1]); q[2] = mr(q[2]); if (q[3]) q[3] = mr(q[3]); }
   const P = { x: 4.8, z: mz(2.8), r: mr(1.95), v: 0, pose: null, y: 0 }, CAM = { px: 0, py: 0, yaw: mr(1.95), pitch: .1, dist: 1.9, cur: 1.9 }; let mode = 'olhos', route = null, onArrive = null, act = null; const key = {}, joy = { x: 0, y: 0 };
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   const stand = () => { if (P.pose) { const s = P.pose; P.pose = null; [P.x, P.z] = s.a; } };
