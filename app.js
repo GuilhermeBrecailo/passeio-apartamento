@@ -98,7 +98,29 @@ async function main() {
     if (dy > 0) best = Math.min(best, (2.38 - hy) / dy); return Math.max(0, best); }
   // ---------- visão de planta ----------
   const TOP = { yaw: Math.PI, pitch: 1.12, d: 10.6, x: 3.6, z: mz(2.9) };
-  const LAB = [['Sala', '2,96 × 2,53 m', 2.5, 1.2], ['Cozinha', '2,89 × 3,53 m', 5.4, 1.3], ['Quarto', '3,40 × 2,40 m', 2.7, 3.2], ['Banheiro', '2,45 × 1,37 m', 5.6, 4.25], ['Sacada', '0,90 × 5,05 m', .45, 2.9]].map(l => { const e = document.createElement('div'); e.className = 'lab'; const b = document.createElement('b'); b.textContent = l[0]; e.append(b, l[1]); $('labs').append(e); return { e, p: new THREE.Vector3(l[2], 1.0, mz(l[3])) }; });
+  const LAB = [['Sala', '2,96 × 2,53 m', 2.5, 1.2, '7,5'], ['Cozinha', '2,89 × 3,53 m', 5.4, 1.3, '10,0'], ['Quarto', '3,40 × 2,40 m', 2.7, 3.2, '8,2'], ['Banheiro', '2,45 × 1,37 m', 5.6, 4.25, '3,0'], ['Sacada', '0,90 × 5,05 m', .45, 2.9, '4,5']].map(l => { const e = document.createElement('div'); e.className = 'lab'; const b = document.createElement('b'); b.textContent = l[0]; const m2 = document.createElement('span'); m2.className = 'm2'; m2.textContent = l[4] + ' m²'; const md = document.createElement('span'); md.className = 'md'; md.textContent = l[1]; e.append(b, md, m2); $('labs').append(e); return { e, n: l[0], t: `${l[1]}, cerca de ${l[4]} m²`, p: new THREE.Vector3(l[2], 1.0, mz(l[3])) }; });
+  // ---------- medidas ----------
+  // Só cotas escritas na planta. [x0, z0, x1, z1, texto], em coordenadas da planta. As áreas (LAB) descontam paredes e o shaft.
+  const COTAS = {
+    Sala: [[1.05, .15, 4.01, .15, '2,96 m'], [1.05, 2.68, 4.01, 2.68, '2,96 m'], [1.05, .15, 1.05, 2.68, '2,53 m'], [4.01, .15, 4.01, 2.68, '2,53 m']],
+    Cozinha: [[4.16, .15, 7.05, .15, '2,89 m'], [7.05, .15, 7.05, 3.68, '3,53 m'], [4.6, 3.68, 7.05, 3.68, '2,45 m']],
+    Quarto: [[1.05, 2.8, 4.45, 2.8, '3,40 m'], [1.05, 5.2, 4.45, 5.2, '3,40 m'], [1.05, 2.8, 1.05, 5.2, '2,40 m'], [4.45, 2.8, 4.45, 5.2, '2,40 m']],
+    Banheiro: [[4.6, 3.83, 7.05, 3.83, '2,45 m'], [4.6, 4.9, 7.05, 4.9, '2,45 m'], [4.6, 3.83, 4.6, 5.2, '1,37 m'], [6, 3.83, 6, 5.2, '1,37 m']],
+    Sacada: [[0, .15, 0, 5.2, '5,05 m'], [.9, .15, .9, 5.2, '5,05 m'], [0, .7, .9, .7, '0,90 m'], [0, 4.6, .9, 4.6, '0,90 m']],
+    planta: [[0, -.4, .9, -.4, '0,90'], [1.05, -.4, 4.01, -.4, '2,96'], [4.16, -.4, 7.05, -.4, '2,89'], [7.6, .15, 7.6, 3.68, '3,53'], [7.6, 3.83, 7.6, 5.2, '1,37'], [0, 5.8, .9, 5.8, '0,90'], [1.05, 5.8, 4.45, 5.8, '3,40'], [4.6, 5.8, 7.05, 5.8, '2,45'], [-.4, .15, -.4, 2.68, '2,53'], [-.4, 2.8, -.4, 5.2, '2,40'], [-.95, .15, -.95, 5.2, '5,05']] };
+  // camada 1: a câmera vê, os espelhos e os reflexos não
+  const medG = {}, medM = new THREE.MeshBasicMaterial({ color: 0xff8a3d, depthTest: false, depthWrite: false, transparent: true, toneMapped: false }), medBox = new THREE.BoxGeometry(1, 1, 1); cam.layers.enable(1);
+  for (const [k, L] of Object.entries(COTAS)) { const g = medG[k] = new THREE.Group(), top = k === 'planta', y = top ? 2.6 : 1.5, w = top ? .03 : .014, tk = top ? .22 : .16; g.visible = false; scene.add(g);
+    const bar = (x, yy, z, sx, sy, sz) => { const m = new THREE.Mesh(medBox, medM); m.position.set(x, yy, z); m.scale.set(sx, sy, sz); m.renderOrder = 50; m.layers.set(1); g.add(m); };
+    g.userData.L = L.map(([x0, z0, x1, z1, t]) => { z0 = mz(z0); z1 = mz(z1); const ax = z0 === z1; bar((x0 + x1) / 2, y, (z0 + z1) / 2, ax ? x1 - x0 : w, w, ax ? w : Math.abs(z1 - z0)); for (const [x, z] of [[x0, z0], [x1, z1]]) bar(x, y, z, ax || !top ? w : tk, top ? w : tk, ax && top ? tk : w); const e = document.createElement('div'); e.className = 'lab cota'; e.textContent = t; e.hidden = true; $('cotas').append(e); return { e, a: new THREE.Vector3(x0, y, z0), b: new THREE.Vector3(x1, y, z1) }; }); }
+  let med = false, medK = null;
+  function drawMed(nm) {
+    const k = !med ? null : mode === 'planta' ? 'planta' : nm; if (k !== medK) { if (medK) { medG[medK].visible = false; for (const l of medG[medK].userData.L) l.e.hidden = true; } if (k === 'planta') TOP.pitch = 1.5; else if (medK === 'planta') TOP.pitch = 1.12; medK = k; if (k) { medG[k].visible = true; $('med').textContent = k === 'planta' ? 'Apartamento: cerca de 33 m² internos' : LAB.find(l => l.n === k).t; } dirty = 3; }
+    if (!k) return;
+    // o número fica no meio do trecho da linha que aparece na tela
+    for (const l of medG[k].userData.L) { let n = 0, sx = 0, sy = 0; for (let i = 0; i <= 24; i++) { tmp.lerpVectors(l.a, l.b, i / 24).project(cam); if (tmp.z < 1 && Math.abs(tmp.x) < .94 && Math.abs(tmp.y) < .94) { n++; sx += tmp.x; sy += tmp.y; } } l.e.hidden = n < 3; if (n > 2) l.e.style.transform = `translate(-50%,-50%) translate(${(sx / n + 1) / 2 * innerWidth}px,${(1 - sy / n) / 2 * innerHeight}px)`; }
+  }
+  $('medir').onclick = () => { med = !med; $('medir').setAttribute('aria-pressed', med); $('med').hidden = !med; document.body.classList.toggle('med', med); $('dica').hidden = true; dirty = 3; };
   // ---------- luz ----------
   const LG = { night: false, on: true, d: 1, a: .5, n: 0 }; const goal = () => ({ d: LG.night ? .012 : 1.5, a: LG.on ? (LG.night ? 1 : .34) : 0, n: LG.night ? 1 : 0, e: LG.night ? (LG.on ? .78 : 7) : LG.on ? 1.12 : 1.3 }); let E = .72;
   function applyLight() { U.wD.value.setRGB(LG.d, LG.d, LG.d).lerp(new THREE.Color(LG.d * .55, LG.d * .75, LG.d * 1.3), LG.n); U.wA.value = LG.a; U.ref.value = LG.night ? (LG.on ? 1.1 : .02) : 1.1; for (const m of lit) m.color.copy(m.userData.base).multiplyScalar(.05 / E + m.userData.k * LG.a); skyD.material.color.setScalar(1.9 * (1 - LG.n) + .001); skyN.material.color.setScalar(.45); skyD.material.opacity = 1; skyN.material.opacity = LG.n; skyN.visible = LG.n > .01 && mode !== 'planta'; R.toneMappingExposure = E; }
@@ -142,7 +164,7 @@ async function main() {
     // luz
     if (settling) { const g = goal(), k = Math.min(1, dt * 5); let m = 0; for (const q of ['d', 'a', 'n']) { m = Math.max(m, Math.abs(g[q] - LG[q])); LG[q] += (g[q] - LG[q]) * k; } E += (g.e - E) * k; if (m < .006) { Object.assign(LG, g); E = g.e; settling = false; applyLight(); capture(); } else applyLight(); turning = true; }
     // câmera
-    if (mode === 'planta') { cam.fov = 38; const a = cam.aspect < 1.35 ? 1.35 / cam.aspect : 1, d = TOP.d * a; cam.position.set(TOP.x + Math.sin(TOP.yaw) * Math.cos(TOP.pitch) * d, Math.sin(TOP.pitch) * d, TOP.z + Math.cos(TOP.yaw) * Math.cos(TOP.pitch) * d); cam.lookAt(TOP.x, .4, TOP.z); av.root.visible = true; }
+    if (mode === 'planta') { cam.fov = 38; const a = cam.aspect < 1.35 ? 1.35 / cam.aspect : 1, d = TOP.d * a * (med ? (cam.aspect < 1.35 ? 1.16 : 1.42) : 1); cam.position.set(TOP.x + Math.sin(TOP.yaw) * Math.cos(TOP.pitch) * d, Math.sin(TOP.pitch) * d, TOP.z + Math.cos(TOP.yaw) * Math.cos(TOP.pitch) * d); cam.lookAt(TOP.x, .4, TOP.z); av.root.visible = true; }
     else { cam.fov = cam.aspect < 1 ? 74 : 62; const h = LOOKS[look].h, hy = P.pose ? (P.pose.k === 'lie' ? P.pose.y + .22 : P.pose.y + .68) : 1.6 * h, lx = P.pose?.k === 'lie' ? 0 : 0; dir.set(Math.sin(CAM.yaw) * Math.cos(CAM.pitch), -Math.sin(CAM.pitch), Math.cos(CAM.yaw) * Math.cos(CAM.pitch)); head.set(P.x, hy, P.z);
       if (mode === 'olhos') { if (P.pose?.k === 'lie') head.z -= .62; else head.addScaledVector(tmp.set(Math.sin(CAM.yaw), 0, Math.cos(CAM.yaw)), .06); cam.position.copy(head); av.root.visible = false; }
       else { const side = cam.aspect < 1 ? .06 : .24, sx = -Math.cos(CAM.yaw), sz = Math.sin(CAM.yaw); let D = -1, off = 0; for (const q of [1, -1]) { const m = Math.max(0, visibleDist(P.x, hy, P.z, sx * q, 0, sz * q, side + .05) - .05), d = visibleDist(P.x + sx * q * m, hy, P.z + sz * q * m, -dir.x, -dir.y, -dir.z, CAM.dist); if (d > D + .15) { D = d; off = q * m; } }
@@ -150,6 +172,7 @@ async function main() {
       cam.lookAt(tmp.copy(cam.position).add(dir)); }
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     if (mode === 'planta') for (const l of LAB) { tmp.copy(l.p).project(cam); l.e.style.transform = `translate(-50%,-50%) translate(${(tmp.x + 1) / 2 * innerWidth}px,${(1 - tmp.y) / 2 * innerHeight}px)`; }
+    drawMed(nm);
     return anim || turning || P.v > 0 || !!route || ml > .12;
   }
   // só desenha os cômodos que podem aparecer da posição atual

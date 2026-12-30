@@ -26,16 +26,17 @@ button[aria-pressed=true],button[aria-current=true]{background:#f3ece1;color:#2a
 .t{display:none}.touch .stk{display:grid}.touch .t{display:inline}.touch :is(.m,#acao kbd){display:none}.touch #dica{bottom:236px}
 #labs{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none}[data-mode=planta] #labs{display:block}
 .lab{position:absolute;left:0;top:0;background:#2a241fd9;padding:5px 10px;border-radius:8px;font-size:13px;text-align:center;white-space:nowrap}.lab b{display:block;font-size:15px;font-weight:600}
+.m2{display:none}.med .m2{display:block}.med .md{display:none}#cotas{position:fixed;inset:0;pointer-events:none;overflow:hidden}.cota{background:#ff8a3d;color:#2a241f;font-weight:600;font-size:14px;padding:3px 8px}[data-mode=planta] .cota{font-size:12px;padding:2px 5px}#med{margin:4px 0 0;font-size:16px;font-weight:600}
 [data-mode=planta] :is(#cam,#acao,#dica){display:none}
 #load{position:fixed;inset:0;background:#2a241f;display:grid;place-content:center;gap:16px;padding:24px;text-align:center;transition:opacity .6s,visibility .6s}.on #load{opacity:0;visibility:hidden}
 #load h2{margin:0;font-size:36px;line-height:1.05;font-weight:600}#load p{margin:0}#trk{height:6px;border-radius:3px;background:#ffffff22;overflow:hidden;width:min(320px,80vw);margin:auto}#bar{height:100%;width:4%;background:#d9854f;transition:width .3s}
-@media(max-width:640px){#lado{top:58px;right:12px;left:12px;max-width:none;justify-content:flex-start;width:max-content;max-width:calc(100vw - 24px)}#lado button{padding:0 10px;font-size:14px}[data-mode=olhos] #who{display:none}#salas{display:grid;grid-template-columns:repeat(3,auto);width:max-content}.stk{bottom:124px}.touch #acao{bottom:270px}.touch #dica{bottom:330px}#topo h1{font-size:28px}}
+@media(max-width:640px){#lado{top:58px;right:12px;left:12px;max-width:none;justify-content:flex-start;width:max-content;max-width:calc(100vw - 24px)}#lado button{padding:0 10px;font-size:14px}[data-mode=olhos] #who{display:none}#salas{display:grid;grid-template-columns:repeat(3,auto);width:max-content}.stk{bottom:124px}.touch #acao{bottom:270px}.touch #dica{bottom:330px}#topo h1{font-size:28px}.med #lado{top:80px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body data-mode="boneco">
 <canvas id="c" tabindex="0" aria-label="Apartamento em 3D. Use as setas ou W A S D para andar."></canvas>
-<div id="labs"></div>
-<header id="topo" class="ui"><h1 id="onde">Sala</h1></header>
-<div id="lado" class="ui p"><button id="dia" aria-pressed="true">Dia</button><button id="noite" aria-pressed="false">Noite</button><button id="luz" aria-pressed="true">Luzes</button><button id="cam">Ver pelos olhos</button><button id="who">Trocar para ela</button></div>
+<div id="labs"></div><div id="cotas"></div>
+<header id="topo" class="ui"><h1 id="onde">Sala</h1><p id="med" hidden></p></header>
+<div id="lado" class="ui p"><button id="dia" aria-pressed="true">Dia</button><button id="noite" aria-pressed="false">Noite</button><button id="luz" aria-pressed="true">Luzes</button><button id="medir" aria-pressed="false">Medidas</button><button id="cam">Ver pelos olhos</button><button id="who">Trocar para ela</button></div>
 <div id="dica" class="ui"><span class="m">Ande com W A S D ou as setas. Arraste para olhar em volta. Clique no chão, no sofá, na cama ou numa porta.</span><span class="t">Ande pelo controle. Arraste a tela para olhar. Toque no sofá, na cama ou numa porta para usar.</span></div>
 <button id="acao" class="ui" hidden>Sentar<kbd>E</kbd></button>
 <div id="joy" class="ui stk" role="application" aria-label="Controle para andar"><i></i><span>Andar</span></div>
