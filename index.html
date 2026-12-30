@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Passeio no apartamento</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:#2a241f;color:#fbf7f0;color-scheme:dark;font:16px/1.4 Figtree,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button{font:600 15px/1 Figtree,system-ui,sans-serif;color:inherit;background:none;border:0;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+button:hover{background:#ffffff1c}button:focus-visible{outline:3px solid #f0a36b;outline-offset:-3px}
+button[aria-pressed=true],button[aria-current=true]{background:#f3ece1;color:#2a241f}
+.ui{position:fixed;opacity:0;transition:opacity .5s}.on .ui{opacity:1}
+.p{background:#2a241fd9;border-radius:14px;padding:4px;display:flex;gap:2px}
+#topo{top:14px;left:16px;text-shadow:0 1px 10px #000a}#topo h1{margin:0;font-size:32px;line-height:1.05;font-weight:600}
+#lado{top:14px;right:16px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 180px)}
+#salas{bottom:16px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);overflow-x:auto;scrollbar-width:none}
+#salas button{flex:none}
+#acao{bottom:84px;left:50%;transform:translateX(-50%);background:#b9602f;color:#fff;padding:0 18px;min-height:48px;border-radius:12px}#acao:hover{background:#a65328}
+#acao kbd{font:inherit;opacity:.8;margin-left:10px}
+#dica{bottom:146px;left:50%;transform:translateX(-50%);background:#2a241fd9;border-radius:12px;padding:10px 16px;width:max-content;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
+.stk{bottom:84px;width:116px;height:116px;border-radius:50%;background:#2a241f8c;border:2px solid #fbf7f080;touch-action:none;display:none;place-items:center;-webkit-touch-callout:none}.stk i{width:50px;height:50px;border-radius:50%;background:#fbf7f0e6;pointer-events:none}.stk span{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:14px;font-weight:600;padding-bottom:4px;text-shadow:0 1px 6px #000;pointer-events:none}
+#joy{left:max(18px,env(safe-area-inset-left))}
+.t{display:none}.touch .stk{display:grid}.touch .t{display:inline}.touch :is(.m,#acao kbd){display:none}.touch #dica{bottom:236px}
+#labs{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none}[data-mode=planta] #labs{display:block}
+.lab{position:absolute;left:0;top:0;background:#2a241fd9;padding:5px 10px;border-radius:8px;font-size:13px;text-align:center;white-space:nowrap}.lab b{display:block;font-size:15px;font-weight:600}
+[data-mode=planta] :is(#cam,#acao,#dica){display:none}
+#load{position:fixed;inset:0;background:#2a241f;display:grid;place-content:center;gap:16px;padding:24px;text-align:center;transition:opacity .6s,visibility .6s}.on #load{opacity:0;visibility:hidden}
+#load h2{margin:0;font-size:36px;line-height:1.05;font-weight:600}#load p{margin:0}#trk{height:6px;border-radius:3px;background:#ffffff22;overflow:hidden;width:min(320px,80vw);margin:auto}#bar{height:100%;width:4%;background:#d9854f;transition:width .3s}
+@media(max-width:640px){#lado{top:58px;right:12px;left:12px;max-width:none;justify-content:flex-start;width:max-content;max-width:calc(100vw - 24px)}#lado button{padding:0 10px;font-size:14px}[data-mode=olhos] #who{display:none}#salas{display:grid;grid-template-columns:repeat(3,auto);width:max-content}.stk{bottom:124px}.touch #acao{bottom:270px}.touch #dica{bottom:330px}#topo h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body data-mode="boneco">
+<canvas id="c" tabindex="0" aria-label="Apartamento em 3D. Use as setas ou W A S D para andar."></canvas>
+<div id="labs"></div>
+<header id="topo" class="ui"><h1 id="onde">Sala</h1></header>
+<div id="lado" class="ui p"><button id="dia" aria-pressed="true">Dia</button><button id="noite" aria-pressed="false">Noite</button><button id="luz" aria-pressed="true">Luzes</button><button id="cam">Ver pelos olhos</button><button id="who">Trocar para ela</button></div>
+<div id="dica" class="ui"><span class="m">Ande com W A S D ou as setas. Arraste para olhar em volta. Clique no chão, no sofá, na cama ou numa porta.</span><span class="t">Ande pelo controle. Arraste a tela para olhar. Toque no sofá, na cama ou numa porta para usar.</span></div>
+<button id="acao" class="ui" hidden>Sentar<kbd>E</kbd></button>
+<div id="joy" class="ui stk" role="application" aria-label="Controle para andar"><i></i><span>Andar</span></div>
+<nav id="salas" class="ui p" aria-label="Cômodos"><button data-go="sala">Sala</button><button data-go="cozinha">Cozinha</button><button data-go="quarto">Quarto</button><button data-go="banheiro">Banheiro</button><button data-go="sacada">Sacada</button><button id="planta" aria-pressed="false">Planta</button></nav>
+<div id="load" role="status"><h2>Passeio no apartamento</h2><div id="trk"><div id="bar"></div></div><p id="msg">Carregando</p></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="bake.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
