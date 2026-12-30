@@ -361,18 +361,17 @@ export function build() {
     colliders.push([4.6, 4.7, 5.32, 5.2], [5.46, 4.56, 6.03, 5.2], [6.05, 4.28, 6.13, 4.63]);
     cyl('black', 5.62, 1.72, 3.85, .02, .02, .04, { axis: 'z', seg: 20 }); rbox('cloth1', 5.62, 1.4, 3.87, .24, .62, .035, .015, { seg: 8, k: 2, def: P => { P.z += .008 * Math.sin(P.x * 40); } });
   }
-  // ---------- churrasqueira pequena na ponta da sala ----------
-  { const z = .15, f = .56, a = .15, b = .9; box('plaster', a, 0, z, b, .84, f); box('shadow', .3, .1, f, .75, .7, f + .002, { faces: 'F' }); box('greige', .305, .105, f, .522, .695, f + .016); box('greige', .528, .105, f, .745, .695, f + .016); for (const x of [.5, .55]) tube('black', [[x, .5, f + .016], [x, .5, f + .035], [x, .62, f + .035], [x, .62, f + .016]], .005, { fillet: .006 });
-    rbox('black', .525, .862, z + .215, .75, .04, .45, .006, { seg: 6, k: 2 });
-    // caixa de fogo revestida de tijolinho: 40 x 30 cm por fora (medida do Gui)
-    const x0 = .325, x1 = .725, y0 = .882, y1 = 1.34, fz0 = .45; box('concrete', x0, y0, z, x0 + .05, y1, fz0); box('concrete', x1 - .05, y0, z, x1, y1, fz0); box('concrete', x0, y1, z, x1, y1 + .05, fz0); box('concrete', x0 + .05, y0, z, x1 - .05, y1, z + .03, { faces: 'F' });
-    for (let r = 0; r < 9; r++) { const y = y0 + .004 + r * .0505; for (let i = 0; i < 4; i++) { const w = .076, p = x0 + .05 + i * w - (r % 2) * w / 2, l = Math.max(p, x0 + .05), q = Math.min(p + w - .004, x1 - .05); if (q - l > .01) box('clay', l, y, z + .03, q, y + .046, z + .036); } if (r % 2) box('clay', x1 - .05 - .034, y, z + .03, x1 - .05, y + .046, z + .036); for (let i = 0; i < 3; i++) { const p = z + .036 + i * .088; box('clay', x0 + .05, y, p, x0 + .056, y + .046, p + .084); box('clay', x1 - .056, y, p, x1 - .05, y + .046, p + .084); } }
-    for (let i = 0; i < 46; i++) rbox('black', rr(x0 + .09, x1 - .09), y0 + rr(.012, .04), rr(z + .07, fz0 - .06), rr(.03, .05), rr(.02, .035), rr(.025, .04), .007, { seg: 1, k: 1, ry: rr(0, 3) });
-    for (let i = 0; i <= 12; i++) { const x = x0 + .065 + i * (x1 - x0 - .13) / 12; tube('steel', [[x, 1.07, z + .045], [x, 1.07, fz0 - .02]], .0028, { seg: 5 }); } for (const k of [z + .045, fz0 - .02]) tube('steel', [[x0 + .058, 1.066, k], [x1 - .058, 1.066, k]], .004, { seg: 6 });
-    for (const x of [.44, .61]) { tube('steel', [[x, 1.16, z + .05], [x, 1.16, fz0 + .06]], .003, { seg: 5 }); cyl('oakTop', x, 1.16, fz0 + .11, .011, .013, .1, { axis: 'z', seg: 14 }); }
-    // coifa e duto até o teto
-    box('steel', x0, y1 + .05, z, x1, y1 + .1, fz0); box('plaster', x0 + .04, y1 + .1, z, x1 - .04, H, z + .26);
-    rbox('oakTop', .835, .892, z + .25, .1, .016, .26, .006, { seg: 3, k: 2 }); colliders.push([0, .15, .9, .6, 1]); }
+  // ---------- churrasqueira embutida na parede da ponta da sala ----------
+  // boca de 40 x 30 cm e 30 cm de fundo, sem nada para fora (medida do Gui); a parede fecha o trecho escuro da planta
+  { const a = .15, b = .9, f = .7, x0 = .325, x1 = .725, y0 = .98, y1 = 1.28, z0 = f - .3, e = .006, P = (...q) => box('plaster', ...q, { faces: 'F', mats: { F: 'white' }, res: 60 });
+    P(a, 0, z0, b, y0, f); P(a, y1, z0, b, H, f); P(a, y0, z0, x0, y1, f); P(x1, y0, z0, b, y1, f); caps.push([a, .15, b, f, 2.601, 0x8d8378]); colliders.push([0, .15, .9, f, 1]);
+    // caixa de fogo: fundo, laterais, teto e base
+    box('concrete', x0 - e, y0, z0 - .03, x1 + e, y1, z0 - e, { faces: 'F' }); box('concrete', x0 - .03, y0, z0, x0 - e, y1, f - .001, { faces: 'R' }); box('concrete', x1 + e, y0, z0, x1 + .03, y1, f - .001, { faces: 'L' }); box('concrete', x0 - e, y1, z0 - e, x1 + e, y1 + .02, f - .001, { faces: 'D' }); box('concrete', x0 - e, y0 - .02, z0 - e, x1 + e, y0, f - .001, { faces: 'T' });
+    for (let r = 0; r < 6; r++) { const y = y0 + .002 + r * .05; for (let i = 0; i < 5; i++) { const p = x0 + i * .1 - (r % 2) * .05, l = Math.max(p, x0), q = Math.min(p + .096, x1); if (q - l > .01) box('clay', l, y, z0 - e, q, y + .046, z0); } for (let i = 0; i < 4; i++) { const p = z0 + i * .1 - (r % 2) * .05, l = Math.max(p, z0), q = Math.min(p + .096, f - .002); if (q - l > .01) { box('clay', x0 - e, y, l, x0, y + .046, q, { faces: 'RTDFB' }); box('clay', x1, y, l, x1 + e, y + .046, q, { faces: 'LTDFB' }); } } }
+    // moldura fina rente à parede
+    box('black', x0 - .018, y0 - .018, f, x1 + .018, y0, f + .004); box('black', x0 - .018, y1, f, x1 + .018, y1 + .018, f + .004); box('black', x0 - .018, y0, f, x0, y1, f + .004); box('black', x1, y0, f, x1 + .018, y1, f + .004);
+    for (let i = 0; i < 46; i++) rbox('black', rr(x0 + .04, x1 - .04), y0 + rr(.012, .035), rr(z0 + .04, f - .06), rr(.03, .05), rr(.02, .035), rr(.025, .04), .007, { seg: 1, k: 1, ry: rr(0, 3) });
+    for (let i = 0; i <= 14; i++) { const x = x0 + .02 + i * .36 / 14; tube('steel', [[x, 1.112, z0 + .015], [x, 1.112, f - .02]], .0028, { seg: 5 }); } for (const k of [z0 + .015, f - .02]) tube('steel', [[x0, 1.107, k], [x1, 1.107, k]], .004, { seg: 6 }); }
   // ---------- armário da sacada: 90 cm = 15 + 75 ----------
   // esta ponta não é refletida: o armário fica do lado do quarto
   const k0 = [pieces.length, lights.length, colliders.length];
