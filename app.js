@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { build, ROOMS, roomOf, mz, mr } from './scene.js';
-import { makeMaterials, albedoOf, skyline } from './materials.js';
+import { makeMaterials, albedoOf, skyline, fotos } from './materials.js';
 import { makeAvatar, loadAvatars, LOOKS } from './avatar.js';
 
 const $ = i => document.getElementById(i), qs = new URLSearchParams(location.search), nap = () => new Promise(r => setTimeout(r, 0));
@@ -14,7 +14,7 @@ const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
 async function main() {
   await say(12, 'Montando paredes e móveis'); const S = build();
-  await say(30, 'Gerando madeira, pedra e tecidos'); const MT = makeMaterials(); await say(62, 'Aplicando a iluminação');
+  await say(30, 'Gerando madeira, pedra e tecidos'); const MT = makeMaterials(await fotos()); await say(62, 'Aplicando a iluminação');
   // ---------- atlas de luz ----------
   const AW = 2048, charts = S.pieces.filter(p => p.kind === 'map' && MT[p.mat].bake); let AH = 0;
   { let x = 1, y = 1, row = 0; for (const p of [...charts].sort((a, b) => b.chart.h - a.chart.h || b.chart.w - a.chart.w)) { const c = p.chart; if (x + c.w + 1 > AW) { x = 1; y += row + 2; row = 0; } c.x = x; c.y = y; x += c.w + 2; row = Math.max(row, c.h); } AH = Math.ceil((y + row + 1) / 4) * 4; }
@@ -22,7 +22,7 @@ async function main() {
   if (qs.has('bake')) return bakeOut(S, MT, charts, verts, AW, AH, V, V0);
 
   // ---------- render ----------
-  const cv = $('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); const touch = matchMedia('(pointer:coarse)').matches; let PR = Math.min(devicePixelRatio, touch ? 1.5 : 2); R.toneMapping = THREE.CustomToneMapping;
+  const cv = $('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); const touch = matchMedia('(pointer:coarse)').matches; let PR = touch ? Math.min(devicePixelRatio, 1.5) : Math.max(1.75, Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.CustomToneMapping;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, .04, 120); scene.background = new THREE.Color(0x201c18);
   const U = { lmD: { value: null }, lmA: { value: null }, wD: { value: new THREE.Color(1, 1, 1) }, wA: { value: 1 }, ref: { value: 1 } };
   const B = window.BAKE; let vd = null, va = null;
@@ -43,7 +43,7 @@ async function main() {
           radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness)*mix(.25,1.,smoothstep(0.,ref,dot(irr,vec3(.3,.6,.1))));
           #endif`); }; m.customProgramCacheKey = () => 'ap' + kind; return m; }
   const pool = {}, lit = []; const getMat = (k, kind, room) => { const id = [k, kind, room].join(); if (pool[id]) return pool[id]; const d = MT[k]; if (d.basic) { const m = new THREE.MeshBasicMaterial({ color: d.p.color }); m.userData = { base: new THREE.Color(d.p.color), k: d.basic === 'led' ? 3.2 : 7 }; lit.push(m); return pool[id] = m; }
-    const m = new THREE.MeshStandardMaterial({ ...d.p, map: d.t?.map || null, normalMap: d.t?.normalMap || null }); m.normalScale.setScalar(d.nk); return pool[id] = d.bake ? patch(m, kind, room) : m; };
+    const m = new THREE.MeshStandardMaterial({ ...d.p, map: d.t?.map || null, normalMap: d.t?.normalMap || null, roughnessMap: d.t?.roughnessMap || null }); m.normalScale.setScalar(d.nk); return pool[id] = d.bake ? patch(m, kind, room) : m; };
   // junta peças por material/cômodo
   const G = {}, holders = {}, ceilings = [], pick = [], statics = []; for (const p of S.pieces) { const ceil = !p.group && p.pos.every((v, i) => i % 3 !== 1 || v > 2.43); (G[[p.mat, p.kind, p.room, p.group || '', ceil ? 1 : 0, p.zone].join('|')] ||= []).push(p); }
   for (const [id, d] of Object.entries(S.groups)) { const g = new THREE.Group(); g.position.set(...d.pivot); g.userData = { id, d, open: d.startOpen ? 1 : 0, a: d.startOpen ? 1 : 0 }; scene.add(g); holders[id] = g; }
